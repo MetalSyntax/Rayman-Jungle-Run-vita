@@ -102,6 +102,7 @@ add_executable(${CMAKE_PROJECT_NAME}
                source/dynlib.c
                source/java.c
                source/patch.c
+               source/port_menu.c
                source/trophies.c
                source/reimpl/bits/_ctype.c
                source/reimpl/egl.c
@@ -140,6 +141,22 @@ target_include_directories(${CMAKE_PROJECT_NAME}
                            PUBLIC ${CMAKE_SOURCE_DIR}/source
                            )
 
+# vita_extras_menu: central module, auto-updated from GitHub.
+# A local sibling checkout (../menu-extras-vita) wins when present;
+# otherwise FetchContent clones `main` at configure time.
+if(NOT DEFINED VITA_EXTRAS_MENU_GIT_TAG)
+    set(VITA_EXTRAS_MENU_GIT_TAG main)
+endif()
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../menu-extras-vita/CMakeLists.txt")
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../menu-extras-vita" vita_extras_menu)
+else()
+    include(FetchContent)
+    FetchContent_Declare(vita_extras_menu
+        GIT_REPOSITORY https://github.com/MetalSyntax/menu-extras-vita.git
+        GIT_TAG ${VITA_EXTRAS_MENU_GIT_TAG})
+    FetchContent_MakeAvailable(vita_extras_menu)
+endif()
+target_link_libraries(${CMAKE_PROJECT_NAME} vita_extras_menu)
 target_link_libraries(${CMAKE_PROJECT_NAME}
                       -Wl,--whole-archive pthread -Wl,--no-whole-archive
                       stdc++

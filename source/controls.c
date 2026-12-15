@@ -14,6 +14,7 @@
  */
 
 #include "controls.h"
+#include "vita_menu.h"
 #include "utils/logger.h"
 
 #include <psp2/ctrl.h>
@@ -74,6 +75,8 @@ static void poll_touch(void) {
     int ret = sceTouchPeek(SCE_TOUCH_PORT_FRONT, &touch, 1);
     if (ret <= 0)
         return;
+    if (vita_menu_active())
+        touch.reportNum = 0; // menú de extras abierto: los toques van al menú, no al juego
 
     // 1. Check for ended touches (previously active, now missing)
     for (int i = 0; i < MAX_TOUCH_REPORTS; i++) {
@@ -178,6 +181,16 @@ static void poll_buttons(void) {
     int ret = sceCtrlPeekBufferPositive(0, &pad, 1);
     if (ret < 0)
         return;
+    {
+        SceTouchData mtouch;
+        if (sceTouchPeek(SCE_TOUCH_PORT_FRONT, &mtouch, 1) < 1)
+            mtouch.reportNum = 0;
+        if (vita_menu_tick(&pad, &mtouch)) {
+            pad.buttons = 0;
+            pad.lx = pad.rx = 128;
+            pad.ly = pad.ry = 128;
+        }
+    }
 
     uint32_t pressed = pad.buttons & ~g_prev_buttons;
 

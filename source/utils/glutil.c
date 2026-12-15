@@ -8,6 +8,8 @@
  */
 
 #include "utils/glutil.h"
+#include "port_menu.h"
+#include "vita_menu.h"
 
 #include "utils/utils.h"
 #include "utils/dialog.h"
@@ -37,10 +39,13 @@ void gl_preload() {
 }
 
 void gl_init() {
+    port_menu_init(); // menú de extras central (SELECT+START); antes de la init de vitaGL
     vglInitExtended(0, 960, 544, 6 * 1024 * 1024, SCE_GXM_MULTISAMPLE_NONE);
 }
 
 void gl_swap() {
+    vita_menu_render(); // menú de extras + overlay de shader/contador FPS propios
+    vita_menu_mark_stable();
     vglSwapBuffers(GL_FALSE);
 }
 
